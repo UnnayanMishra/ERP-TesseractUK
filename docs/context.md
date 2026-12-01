@@ -157,3 +157,8 @@ before any push). Browser automation unavailable, so UI was build-checked but no
 - keep-api-warm.yml now pings tesseract-hrms-api (production), not erp-gksp. Scheduled workflows are
   disabled by default on forks: Actions must be enabled on the fork for it to run.
 - Still uncommitted by owner choice: render.yaml (domain switch) and backend/alembic.ini (whitespace).
+- Pushed 2877039 to the fork. Verified live ~2 min later: tesseract-hrms-api runs the new code
+  (preflight max-age 86400, signed-out /auth/me 401 without WWW-Authenticate, gzip, CORS for
+  hrms.tesseractuk.in); hrms.tesseractuk.in rebuilt from the fork (index-iGIoYqHO.js + vendor chunk,
+  preconnect to tesseract-hrms-api, /assets immutable). Keep-warm manual run on the fork: success.
+  Both speed passes are now live for users. API↔DB still Oregon↔Singapore until the Singapore service exists.
