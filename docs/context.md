@@ -172,3 +172,15 @@ before any push). Browser automation unavailable, so UI was build-checked but no
 - Pending: Google redirect URI for erp-1-5ovs (Render env + Google Console); switch VITE_API_URL on the
   Vercel project behind hrms.tesseractuk.in to erp-1-5ovs and redeploy; then point keep-api-warm.yml at it
   (only one free service can stay awake: 750 h/month). tesseract-hrms-api becomes the secondary.
+
+## 2026-12-01 — Singapore is the primary API; Oregon is the automatic fallback
+- Google Console has both callbacks; checked each API's /auth/google/login sends its own redirect_uri.
+- frontend/src/apiServers.js lists [erp-1-5ovs (Singapore), tesseract-hrms-api (Oregon)]; api.js uses the
+  first and moves to the next on a network error or 502/503/504. Reads are retried there; writes are not
+  resent (the first server may have saved them) — the user gets "try again". Choice is sticky per tab via
+  sessionStorage so the Google sign-in round trip lands on the same server. VITE_API_URLS overrides.
+  Vercel's VITE_API_URL no longer affects production builds (it pointed at erp-gksp/Oregon).
+- Tests: 11 failover scenarios against two fake servers (switch on unreachable/503, parallel failures
+  switch once, write sent once, both down = clean error, new tab back to primary, sticky after reload);
+  read-cache 9/9; all pages import; build OK (preconnect → erp-1-5ovs).
+- keep-api-warm.yml now pings erp-1-5ovs.

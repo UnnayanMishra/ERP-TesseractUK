@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { PRODUCTION_API_URLS } from './src/apiServers.js'
 
 // Open the TLS connection to the API while the JS bundle is still
 // downloading, so the first /auth/me does not pay DNS + TCP + TLS on top.
@@ -21,7 +22,11 @@ function preconnectApi(apiUrl) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), preconnectApi(env.VITE_API_URL?.trim())],
+    // Same choice as api.js: VITE_API_URLS, else the dev URL, else the repo's list.
+    plugins: [react(), preconnectApi(
+      env.VITE_API_URLS?.split(',')[0]?.trim()
+        || (mode === 'development' ? env.VITE_API_URL?.trim() : PRODUCTION_API_URLS[0]),
+    )],
     build: {
       rollupOptions: {
         output: {

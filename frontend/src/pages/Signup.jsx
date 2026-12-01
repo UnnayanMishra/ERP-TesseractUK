@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
-import { API_BASE } from '../api'
+import { apiBase } from '../api'
 import AuthShell, { AuthAlert, GoogleButton } from '../components/AuthShell'
 
 export default function Signup() {
@@ -11,13 +11,13 @@ export default function Signup() {
   const [error, setError] = useState('')
 
   const startGoogleSignup = () => {
-    if (!API_BASE) {
+    if (!apiBase()) {
       setError('HRMS signup is unavailable because the API URL is not configured.')
       return
     }
     setError('')
     setStartingGoogleLogin(true)
-    window.location.assign(`${API_BASE}/auth/google/login`)
+    window.location.assign(`${apiBase()}/auth/google/login`)
   }
 
   return (

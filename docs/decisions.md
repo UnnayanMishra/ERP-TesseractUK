@@ -105,3 +105,13 @@ memory (weaker than HttpOnly cookies).
   one background refresh (well under a second on a warm server).
 - Revisit if pages start needing cross-page mutations, optimistic updates or pagination caching: then
   TanStack Query is the better tool.
+
+## D-014: Two API servers, primary in Singapore, client-side failover (2026-12-01)
+- Primary erp-1-5ovs (Render Singapore, next to Supabase): measured ~3 ms per DB round trip vs ~240 ms
+  from Oregon. Secondary tesseract-hrms-api (Oregon) on the same DB and SECRET_KEY.
+- Failover lives in the website (api.js), not DNS: free, no new infrastructure. Costs: a failover tab
+  signs in again (cookies are per API host); the free secondary is usually asleep (30-60 s first hit);
+  writes are not auto-retried to avoid double submits.
+- Server list is in the repo (src/apiServers.js) because env settings on two hosts had drifted apart.
+- Revisit: put both behind api.tesseractuk.in / api2.tesseractuk.in with a shared cookie domain to make
+  failover seamless and fix third-party-cookie blocking in Safari.

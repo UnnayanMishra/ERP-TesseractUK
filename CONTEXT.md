@@ -64,14 +64,23 @@ Clerk dev instance: `peaceful-reptile-39.clerk.accounts.dev` (test keys, see
 - **Main repo: `github.com/UnnayanMishra/ERP-TesseractUK`, branch `main`.**
   Push here only. Local git: `origin` = this repo; `tesseract-uk` = the old
   `Tesseract-UK/ERP` (no longer pushed to; kept for reference).
-- **Production API**: Render service `tesseract-hrms-api`
-  (`https://tesseract-hrms-api.onrender.com`, Oregon, free) deploys from this
-  repo's `main`. Users reach it from `https://hrms.tesseractuk.in`.
+- **Production API servers** are listed in `frontend/src/apiServers.js`
+  (Vercel's `VITE_API_URL` is no longer used for production builds):
+  1. **Primary** `https://erp-1-5ovs.onrender.com`: Render, **Singapore**
+     (same region as Supabase; ~3 ms per DB round trip).
+  2. **Secondary** `https://tesseract-hrms-api.onrender.com`: Render, Oregon
+     (~240 ms per DB round trip). The website switches to it automatically when
+     the primary is unreachable or returns 502/503/504 (sticky per tab; the
+     user may need to sign in again there, since cookies are per server).
+  Both deploy from this repo's `main`, and share DATABASE_URL + SECRET_KEY.
+  Both Google callbacks are registered in Google Cloud (Tesseract-ERP client).
+- Website: `https://hrms.tesseractuk.in` (Vercel project that builds from
+  this repo's `main`).
+- keep-api-warm.yml pings the primary every 10 min. The free plan's 750 h/month
+  keep only one service awake, so the secondary sleeps (first request after
+  a failover waits 30-60 s).
 - Render service `ERP` (`erp-gksp.onrender.com`) follows `Tesseract-UK/ERP`
-  and serves no users (its CORS allows only payroll.tesseractuk.in, which has
-  no DNS). Candidate for deletion or reuse as the backup API.
-- Planned: a new Render service in **Singapore** (same region as Supabase) as
-  the primary API — API↔DB round trips are ~230 ms from Oregon.
+  and serves no users. Candidate for deletion.
 
 ### History
 - **GitHub**: `github.com/Tesseract-UK/ERP`, branch `main`, up to date with

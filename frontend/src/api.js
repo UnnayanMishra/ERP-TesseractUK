@@ -1,7 +1,6 @@
-const configuredApiBase = import.meta.env.VITE_API_URL?.trim()
-export const API_BASE = (() => {
-  const base = configuredApiBase || (import.meta.env.DEV ? 'http://localhost:8000' : '')
-  if (!base) return ''
+import { PRODUCTION_API_URLS } from './apiServers'
+
+const cleanBase = (base) => {
   try {
     const url = new URL(base)
     if (!['http:', 'https:'].includes(url.protocol)) return ''
@@ -10,8 +9,45 @@ export const API_BASE = (() => {
   } catch {
     return ''
   }
+}
+
+// Ordered list of API servers: primary first, then fallbacks.
+const API_BASES = (() => {
+  const configured = import.meta.env.VITE_API_URLS?.trim()
+  let list
+  if (configured) list = configured.split(',')
+  else if (import.meta.env.DEV) list = [import.meta.env.VITE_API_URL?.trim() || 'http://localhost:8000']
+  else list = PRODUCTION_API_URLS
+  return list.map((base) => cleanBase(base.trim())).filter(Boolean)
 })()
-const BASE = API_BASE
+
+// Which server this tab uses. Sticky for the tab's session (it survives the
+// Google sign-in round trip), so a tab that had to fall back stays on the
+// server holding its login cookies. A new tab tries the primary again.
+const ACTIVE_KEY = 'hrms-api-server'
+let activeIndex = 0
+try {
+  const saved = Number(sessionStorage.getItem(ACTIVE_KEY))
+  if (Number.isInteger(saved) && saved > 0 && saved < API_BASES.length) activeIndex = saved
+} catch {
+  // Storage may be unavailable; start on the primary.
+}
+
+// The server this tab is talking to right now ('' if none is configured).
+export const apiBase = () => API_BASES[activeIndex] || ''
+
+// Move to the next server. Login cookies belong to each server's own address,
+// so the user may have to sign in again there. Returns false on the last one.
+function switchToNextServer(failedIndex) {
+  if (failedIndex !== activeIndex) return true // another request already switched
+  if (activeIndex + 1 >= API_BASES.length) return false
+  activeIndex += 1
+  try { sessionStorage.setItem(ACTIVE_KEY, String(activeIndex)) } catch { /* storage blocked */ }
+  clearReadCaches()
+  return true
+}
+
+const SERVER_DOWN_STATUSES = new Set([502, 503, 504])
 
 // Remove bearer tokens saved by earlier builds. Authentication now uses the
 // HttpOnly server cookie, which JavaScript cannot read or accidentally expose.
@@ -61,7 +97,7 @@ async function refreshSession() {
   // renewals across tabs, so the tab that waited simply rotates the newest
   // cookie — no extra /auth/me pre-check (that was a wasted 401 per renewal).
   const refreshOnce = async () => {
-    const response = await fetch(`${BASE}/auth/refresh`, {
+    const response = await fetch(`${apiBase()}/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
       cache: 'no-store',
@@ -160,7 +196,7 @@ function prefetch(path) {
 }
 
 async function request(path, { method = 'GET', body, formData } = {}, hasRetried = false) {
-  if (!BASE) {
+  if (!apiBase()) {
     throw new Error('HRMS API URL is not configured for this deployment.')
   }
 
@@ -173,16 +209,32 @@ async function request(path, { method = 'GET', body, formData } = {}, hasRetried
     headers['Content-Type'] = 'application/json'
   }
 
-  const response = await fetch(`${BASE}${path}`, {
-    method,
-    headers,
-    credentials: 'include',
-    body: formData || (
-      body !== undefined && body !== null
-        ? JSON.stringify(body)
-        : undefined
-    ),
-  })
+  const serverIndex = activeIndex
+  let response
+  try {
+    response = await fetch(`${apiBase()}${path}`, {
+      method,
+      headers,
+      credentials: 'include',
+      body: formData || (
+        body !== undefined && body !== null
+          ? JSON.stringify(body)
+          : undefined
+      ),
+    })
+  } catch (networkError) {
+    response = null
+    if (!switchToNextServer(serverIndex)) throw networkError
+  }
+  if (response === null || SERVER_DOWN_STATUSES.has(response.status)) {
+    const switched = response === null || switchToNextServer(serverIndex)
+    if (switched) {
+      // Reads are safe to repeat on the other server. A write is not: the
+      // first server may have saved it before failing, so don't send it twice.
+      if (!isWrite) return request(path, { method, body, formData }, hasRetried)
+      throw new Error('The server did not respond. Please check and try again.')
+    }
+  }
   // A read that overlapped this write may have cached the old values.
   if (isWrite) clearReadCaches()
 

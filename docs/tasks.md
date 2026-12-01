@@ -22,7 +22,9 @@
 - [x] Frontend deployed to tesseract5/frontend 2026-12-01 (not the domain users use — see context.md).
 - [x] Production repo decided: UnnayanMishra/ERP-TesseractUK (2026-12-01).
 - [x] Singapore API service created: erp-1-5ovs.onrender.com (2026-12-01), ~3 ms per DB round trip.
-- [ ] Make erp-1-5ovs primary: Google redirect URI, VITE_API_URL on the hrms Vercel project, keep-warm target.
+- [x] erp-1-5ovs is primary (src/apiServers.js), tesseract-hrms-api automatic fallback; keep-warm → primary.
+- [ ] Sign in with Google on hrms.tesseractuk.in once after the switch (needs a real account).
+- [ ] Rotate secrets pasted in chat 2026-12-01: DB password, Google client secret, Gmail refresh token, SECRET_KEY.
 
 ## Done (2026-11-10)
 - Manager-gated onboarding, manager-only approvals + admin override, conversations with
