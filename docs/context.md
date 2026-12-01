@@ -145,3 +145,15 @@ before any push). Browser automation unavailable, so UI was build-checked but no
   requests make 4-17 round trips including 3 per-request overhead (pre_ping, BEGIN, ROLLBACK).
 - Not changed in code yet; waiting on owner to confirm Render service regions and to choose the
   single production setup.
+
+## 2026-12-01 — Main repo is now UnnayanMishra/ERP-TesseractUK
+- Found: production Render service tesseract-hrms-api deploys from the fork
+  UnnayanMishra/ERP-TesseractUK (main @ ef9531a, 11 Nov), while all work was pushed to Tesseract-UK/ERP.
+  The fork's About link is erp-tesseract-uk.vercel.app, so the live frontend likely builds from it too.
+- Compared every branch: the fork had 0 commits missing from Tesseract-UK/ERP (main 7 behind; its two
+  Feature/* branches 25-26 behind with nothing unique). Fast-forwarded the fork's main.
+- Owner decision: the fork is the main repo from now on. Local remotes: origin = fork,
+  tesseract-uk = old repo. CONTEXT.md deployment section updated.
+- keep-api-warm.yml now pings tesseract-hrms-api (production), not erp-gksp. Scheduled workflows are
+  disabled by default on forks: Actions must be enabled on the fork for it to run.
+- Still uncommitted by owner choice: render.yaml (domain switch) and backend/alembic.ini (whitespace).

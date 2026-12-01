@@ -20,7 +20,8 @@
 - [ ] Click-through of the lazy-loaded pages in a real browser after deploy (also: page revisit is instant, hover preloads, nothing stale after approve/apply).
 - [x] 2026-12-01 speed pass pushed (b361576), backend live, keep-warm active.
 - [x] Frontend deployed to tesseract5/frontend 2026-12-01 (not the domain users use — see context.md).
-- [ ] Decide production: hrms.tesseractuk.in → tesseract5/frontend + erp-gksp (CORS_ORIGINS, FRONTEND_URL, Google redirect), or deploy to the existing hrms project + tesseract-hrms-api.
+- [x] Production repo decided: UnnayanMishra/ERP-TesseractUK (2026-12-01).
+- [ ] Create Singapore API service from UnnayanMishra/ERP-TesseractUK; make it primary, tesseract-hrms-api the backup.
 
 ## Done (2026-11-10)
 - Manager-gated onboarding, manager-only approvals + admin override, conversations with

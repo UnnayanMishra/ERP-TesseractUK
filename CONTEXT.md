@@ -60,6 +60,20 @@ Clerk dev instance: `peaceful-reptile-39.clerk.accounts.dev` (test keys, see
 
 ## Deployment status
 
+### Current (2026-12-01) — read this first; the notes below it are history
+- **Main repo: `github.com/UnnayanMishra/ERP-TesseractUK`, branch `main`.**
+  Push here only. Local git: `origin` = this repo; `tesseract-uk` = the old
+  `Tesseract-UK/ERP` (no longer pushed to; kept for reference).
+- **Production API**: Render service `tesseract-hrms-api`
+  (`https://tesseract-hrms-api.onrender.com`, Oregon, free) deploys from this
+  repo's `main`. Users reach it from `https://hrms.tesseractuk.in`.
+- Render service `ERP` (`erp-gksp.onrender.com`) follows `Tesseract-UK/ERP`
+  and serves no users (its CORS allows only payroll.tesseractuk.in, which has
+  no DNS). Candidate for deletion or reuse as the backup API.
+- Planned: a new Render service in **Singapore** (same region as Supabase) as
+  the primary API — API↔DB round trips are ~230 ms from Oregon.
+
+### History
 - **GitHub**: `github.com/Tesseract-UK/ERP`, branch `main`, up to date with
   all Clerk work pushed.
 - **Auto-deploy on push is NOT set up / not working** for the Vercel

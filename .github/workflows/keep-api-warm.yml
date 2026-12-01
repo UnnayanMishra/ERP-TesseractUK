@@ -20,4 +20,4 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Ping /health
-        run: curl --silent --show-error --fail --max-time 90 --retry 2 https://erp-gksp.onrender.com/health
+        run: curl --silent --show-error --fail --max-time 90 --retry 2 https://tesseract-hrms-api.onrender.com/health
