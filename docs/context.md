@@ -162,3 +162,13 @@ before any push). Browser automation unavailable, so UI was build-checked but no
   hrms.tesseractuk.in); hrms.tesseractuk.in rebuilt from the fork (index-iGIoYqHO.js + vendor chunk,
   preconnect to tesseract-hrms-api, /assets immutable). Keep-warm manual run on the fork: success.
   Both speed passes are now live for users. API↔DB still Oregon↔Singapore until the Singapore service exists.
+
+## 2026-12-01 — Singapore API service live: erp-1-5ovs.onrender.com
+- New Render service (Singapore, free) from UnnayanMishra/ERP-TesseractUK, same DATABASE_URL and
+  SECRET_KEY as tesseract-hrms-api. Runs the latest code; CORS allows hrms.tesseractuk.in.
+- Measured (median of 15, from India): Singapore no-DB 0.15 s / with 1 DB lookup 0.16 s (+8 ms ≈ 3 ms per
+  round trip); Oregon tesseract-hrms-api 0.33 s / 1.05 s (+720 ms ≈ 240 ms per round trip).
+  HR dashboard estimate ~4.4 s → ~0.2 s.
+- Pending: Google redirect URI for erp-1-5ovs (Render env + Google Console); switch VITE_API_URL on the
+  Vercel project behind hrms.tesseractuk.in to erp-1-5ovs and redeploy; then point keep-api-warm.yml at it
+  (only one free service can stay awake: 750 h/month). tesseract-hrms-api becomes the secondary.
