@@ -184,3 +184,5 @@ before any push). Browser automation unavailable, so UI was build-checked but no
   switch once, write sent once, both down = clean error, new tab back to primary, sticky after reload);
   read-cache 9/9; all pages import; build OK (preconnect → erp-1-5ovs).
 - keep-api-warm.yml now pings erp-1-5ovs.
+- Live 2026-12-01 19:29: hrms.tesseractuk.in serves index-BJKYkVMA.js with erp-1-5ovs first and
+  tesseract-hrms-api second, preconnect → erp-1-5ovs; keep-warm run against the primary succeeded.
