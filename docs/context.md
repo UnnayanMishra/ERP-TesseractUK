@@ -186,3 +186,16 @@ before any push). Browser automation unavailable, so UI was build-checked but no
 - keep-api-warm.yml now pings erp-1-5ovs.
 - Live 2026-12-01 19:29: hrms.tesseractuk.in serves index-BJKYkVMA.js with erp-1-5ovs first and
   tesseract-hrms-api second, preconnect → erp-1-5ovs; keep-warm run against the primary succeeded.
+
+## 2026-12-02 — Primary API on our own domain: api.tesseractuk.in
+- Google login looped back to /login: server side checked OK (callback, cookie flags, error redirects);
+  cause is the browser dropping the onrender.com cookie as third-party on hrms.tesseractuk.in fetches.
+- Owner added custom domain on ERP-1. First attempt failed verification: typo "api.teseractuk.in"
+  (one s); DNS CNAME api → erp-1-5ovs.onrender.com was already correct. Re-added correctly: verified,
+  Google Trust Services cert to 2027-03-02, CORS OK, DB lookup adds ~12 ms.
+- apiServers.js primary → https://api.tesseractuk.in (secondary unchanged); keep-warm → api.tesseractuk.in.
+  Checks: build OK (preconnect api.tesseractuk.in), failover 11/11, read cache 9/9.
+- Held the push until GOOGLE_REDIRECT_URI on ERP-1 and Google Console use
+  https://api.tesseractuk.in/auth/google/callback; otherwise the callback would set cookies on
+  erp-1-5ovs.onrender.com and the website (now calling api.tesseractuk.in) would never see them.
+- Noted: ERP-1 builds from Tesseract-UK/ERP (PR Previews text), not the main repo — owner to switch.

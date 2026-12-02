@@ -66,8 +66,13 @@ Clerk dev instance: `peaceful-reptile-39.clerk.accounts.dev` (test keys, see
   `Tesseract-UK/ERP` (no longer pushed to; kept for reference).
 - **Production API servers** are listed in `frontend/src/apiServers.js`
   (Vercel's `VITE_API_URL` is no longer used for production builds):
-  1. **Primary** `https://erp-1-5ovs.onrender.com`: Render, **Singapore**
-     (same region as Supabase; ~3 ms per DB round trip).
+  1. **Primary** `https://api.tesseractuk.in`: Render service `ERP-1`
+     (`erp-1-5ovs.onrender.com`), **Singapore** (same region as Supabase;
+     ~3 ms per DB round trip). Custom domain: CNAME `api` →
+     `erp-1-5ovs.onrender.com` at the tesseractuk.in DNS (dns-parking.com
+     nameservers). Same-site with hrms.tesseractuk.in, so login cookies are
+     not blocked as third-party. Its GOOGLE_REDIRECT_URI must be
+     `https://api.tesseractuk.in/auth/google/callback`.
   2. **Secondary** `https://tesseract-hrms-api.onrender.com`: Render, Oregon
      (~240 ms per DB round trip). The website switches to it automatically when
      the primary is unreachable or returns 502/503/504 (sticky per tab; the
@@ -76,7 +81,7 @@ Clerk dev instance: `peaceful-reptile-39.clerk.accounts.dev` (test keys, see
   Both Google callbacks are registered in Google Cloud (Tesseract-ERP client).
 - Website: `https://hrms.tesseractuk.in` (Vercel project that builds from
   this repo's `main`).
-- keep-api-warm.yml pings the primary every 10 min. The free plan's 750 h/month
+- keep-api-warm.yml pings the primary (api.tesseractuk.in) every 10 min. The free plan's 750 h/month
   keep only one service awake, so the secondary sleeps (first request after
   a failover waits 30-60 s).
 - Render service `ERP` (`erp-gksp.onrender.com`) follows `Tesseract-UK/ERP`
