@@ -199,3 +199,6 @@ before any push). Browser automation unavailable, so UI was build-checked but no
   https://api.tesseractuk.in/auth/google/callback; otherwise the callback would set cookies on
   erp-1-5ovs.onrender.com and the website (now calling api.tesseractuk.in) would never see them.
 - Noted: ERP-1 builds from Tesseract-UK/ERP (PR Previews text), not the main repo — owner to switch.
+- 18:37: ERP-1 GOOGLE_REDIRECT_URI live as https://api.tesseractuk.in/auth/google/callback; pushed
+  68b05a3. hrms.tesseractuk.in serves index-x7hOh1DQ.js calling api.tesseractuk.in first, Oregon second;
+  keep-warm run against api.tesseractuk.in OK. Real Google sign-in still to be tried by the owner.
