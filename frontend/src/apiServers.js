@@ -9,10 +9,11 @@
 // All servers must share DATABASE_URL and SECRET_KEY, allow the website in
 // CORS_ORIGINS, and have their Google callback registered in Google Cloud.
 export const PRODUCTION_API_URLS = [
-  // primary: Singapore, next to the database. Render service ERP-1
-  // (erp-1-5ovs.onrender.com) under our own domain, so its login cookies are
+  // Singapore, next to the database. Render service ERP-TesseractUK
+  // (erp-tesseractuk.onrender.com) under our own domain, so its login cookies are
   // same-site with hrms.tesseractuk.in and browsers that block third-party
   // cookies (Safari, Brave, Chrome incognito) keep the session.
   'https://api.tesseractuk.in',
-  'https://tesseract-hrms-api.onrender.com', // secondary: Oregon (slower)
+  // The Oregon fallback (tesseract-hrms-api) was suspended 2026-12; a dead
+  // fallback strands a tab on a broken login. Add a live one here to re-enable failover.
 ]
